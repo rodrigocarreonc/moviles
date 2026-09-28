@@ -1,98 +1,142 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import Card from "@/components/ui/cards";
+import { CardItem } from "@/types/CardItem";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+interface ApiProduct {
+  id: number;
+  title: string;
+  image: string;
+  description: string;
 }
 
+const adaptProductToCardItem = (p: ApiProduct): CardItem => ({
+  id: String(p.id),
+  title: p.title,
+  image: p.image,
+  description: p.description,
+});
+
+const API_URL = "https://fakestoreapi.com/products?limit=10";
+
 export default function HomeScreen() {
+  const router = useRouter();
+  const [cards, setCards] = useState<CardItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchCards = useCallback(async () => {
+    try {
+      setError(null);
+      const response = await fetch(API_URL);
+      if (!response.ok) throw new Error("Error HTTP: ${response.status}");
+      const data: ApiProduct[] = await response.json();
+      setCards(data.map(adaptProductToCardItem));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error desconocido");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCards();
+  }, [fetchCards]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchCards();
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#0000ff" />
+        <Text style={styles.loadingText}>Cargando productos...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>Error al cargar productos: {error}</Text>
+        <Pressable onPress={fetchCards} style={styles.retryButton}>
+          <Text>Reintentar</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <FlatList
+      data={cards}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.listContent}
+      onRefresh={onRefresh}
+      refreshing={refreshing}
+      ListEmptyComponent={() => (
+        <View style={styles.centered}>
+          <Text>No hay productos disponibles.</Text>
+        </View>
+      )}
+      renderItem={({ item }) => (
+        <Card
+          title={item.title}
+          image={item.image}
+          description={item.description}
+          onPress={() =>
+            router.push({
+              pathname: "/details" as any,
+              params: { item: JSON.stringify(item) },
+            })
+          }
+        ></Card>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: "#197b56",
   },
-  safeArea: {
+  listContent: { paddingTop: 16, paddingBottom: 16 },
+  centered: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#f5f5f5",
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  message: {
+    marginTop: 12,
+    fontSize: 16,
+    color: "#666",
   },
-  title: {
-    textAlign: 'center',
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: "#000",
   },
-  code: {
-    textTransform: 'uppercase',
+  errorText: {
+    marginBottom: 16,
+    fontSize: 16,
+    color: "red",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  retryButton: {
+    padding: 12,
+    backgroundColor: "#197b56",
+    borderRadius: 8,
   },
 });
