@@ -1,52 +1,35 @@
-import { login } from "@/utils/auth";
-import { saveToken } from "@/utils/tokenStorage";
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Alert, Button, StyleSheet, TextInput, View } from "react-native";
+import { deleteToken, getToken } from "@/utils/tokenStorage";
+import { Redirect } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-export default function LoginScreen() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const router = useRouter();
+export default function Index() {
+  const [checking, setChecking] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  const handleLogin = async () => {
-    try {
-      const token = await login(username, password);
-      await saveToken(token);
-      router.reload();
-    } catch (error) {
-      Alert.alert("Error", "Usuario o constraseña incorrecta");
-    }
-  };
+  useEffect(() => {
+    (async () => {
+      await deleteToken();
+      const token = await getToken();
+      setIsLoggedIn(!!token);
+      setChecking(false);
+    })();
+  }, []);
+  if (checking) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
-  return (
-    <View style={styles.container}>
-      <TextInput
-        placeholder="Usuario"
-        value={username}
-        onChangeText={setUsername}
-        style={styles.input}
-        autoCapitalize="none"
-      />
-      <TextInput
-        placeholder="Constraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        style={styles.input}
-      />
-      <Button title="Iniciar Sesión" onPress={handleLogin} />
-    </View>
+  return isLoggedIn ? (
+    <Redirect href="/(app)" />
+  ) : (
+    <Redirect href="/(auth)/login" />
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 24 },
-  input: {
-    borderRadius: 8,
-    borderColor: "gray",
-    borderWidth: 1,
-    marginBottom: 16,
-    padding: 12,
-  },
 });
