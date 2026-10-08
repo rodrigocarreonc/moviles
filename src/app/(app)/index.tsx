@@ -1,5 +1,6 @@
 import Card from "@/components/ui/cards";
 import { CardItem } from "@/types/CardItem";
+import { deleteToken } from "@/utils/tokenStorage";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -40,6 +41,11 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  const handleLogout = async () => {
+    await deleteToken();
+    router.replace("/(auth)/login");
+  };
 
   const fetchCards = useCallback(async () => {
     try {
@@ -87,31 +93,36 @@ export default function HomeScreen() {
   }
 
   return (
-    <FlatList
-      data={cards}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.listContent}
-      onRefresh={onRefresh}
-      refreshing={refreshing}
-      ListEmptyComponent={() => (
-        <View style={styles.centered}>
-          <Text>No hay productos disponibles.</Text>
-        </View>
-      )}
-      renderItem={({ item }) => (
-        <Card
-          title={item.title}
-          image={item.image}
-          description={item.description}
-          onPress={() =>
-            router.push({
-              pathname: "/details" as any,
-              params: { item: JSON.stringify(item) },
-            })
-          }
-        ></Card>
-      )}
-    />
+    <>
+      <Pressable onPress={handleLogout} style={styles.logoutButton}>
+        <Text style={styles.logoutText}>Cerrar Sesión</Text>
+      </Pressable>
+      <FlatList
+        data={cards}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        onRefresh={onRefresh}
+        refreshing={refreshing}
+        ListEmptyComponent={() => (
+          <View style={styles.centered}>
+            <Text>No hay productos disponibles.</Text>
+          </View>
+        )}
+        renderItem={({ item }) => (
+          <Card
+            title={item.title}
+            image={item.image}
+            description={item.description}
+            onPress={() =>
+              router.push({
+                pathname: "/details" as any,
+                params: { item: JSON.stringify(item) },
+              })
+            }
+          ></Card>
+        )}
+      />
+    </>
   );
 }
 
@@ -146,5 +157,16 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: "#197b56",
     borderRadius: 8,
+  },
+  logoutButton: {
+    padding: 12,
+    backgroundColor: "#ff0000",
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  logoutText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
