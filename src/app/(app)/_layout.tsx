@@ -6,11 +6,11 @@ export default function AppLayout() {
   const [checking, setChecking] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(true);
   useEffect(() => {
-    async () => {
+    (async () => {
       const token = await getToken();
       setIsLoggedIn(!!token);
       setChecking(false);
-    };
+    })();
   }, []);
 
   if (checking) {
@@ -22,7 +22,7 @@ export default function AppLayout() {
   }
 
   if (!isLoggedIn) {
-    return <Redirect href="/login"></Redirect>;
+    return <Redirect href="/(auth)/login"></Redirect>;
   }
 
   return (

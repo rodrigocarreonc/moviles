@@ -6,7 +6,7 @@ const isWeb = Platform.OS === "web";
 
 export async function saveToken(token: string): Promise<void> {
   if (isWeb) {
-    localStorage.setItem(TOKEN_KEY, token);
+    return localStorage.setItem(TOKEN_KEY, token);
   }
   await SecureStore.setItemAsync(TOKEN_KEY, token);
 }

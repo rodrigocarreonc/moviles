@@ -1,4 +1,4 @@
-import { deleteToken, getToken } from "@/utils/tokenStorage";
+import { getToken } from "@/utils/tokenStorage";
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
@@ -9,7 +9,6 @@ export default function Index() {
 
   useEffect(() => {
     (async () => {
-      await deleteToken();
       const token = await getToken();
       setIsLoggedIn(!!token);
       setChecking(false);
