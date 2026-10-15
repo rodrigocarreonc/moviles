@@ -9,10 +9,6 @@ export default function TabLayout() {
           name="index"
           options={{ title: "Tarjetas" }}
         ></Stack.Screen>
-        <Stack.Screen
-          name="details"
-          options={{ title: "Detalle" }}
-        ></Stack.Screen>
       </Stack>
     </SafeAreaProvider>
   );
