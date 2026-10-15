@@ -16,6 +16,16 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
+Before starting the app, configure the login API URL in the root `.env` file:
+
+```bash
+EXPO_PUBLIC_API_URL=
+```
+
+Expo exposes variables used by the app when they use the `EXPO_PUBLIC_` prefix.
+If the API runs on another device or host, replace `127.0.0.1` with the address
+reachable from that device.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
