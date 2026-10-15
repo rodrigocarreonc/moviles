@@ -9,7 +9,7 @@ export default function TabLayout() {
   const colorScheme = useColorScheme();
   return (
     <SafeAreaProvider>
-      <Stack>
+      <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen
           name="index"
           options={{ title: "Tarjetas" }}
