@@ -1,5 +1,6 @@
 import { login } from "@/utils/auth";
 import { saveToken } from "@/utils/tokenStorage";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -15,6 +16,7 @@ import {
 export default function LoginScreen() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -47,15 +49,31 @@ export default function LoginScreen() {
         style={styles.input}
         editable={!loading}
       />
-      <TextInput
-        placeholder="Constraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        editable={!loading}
-        style={styles.input}
-      />
+      <View style={styles.passwordContainer}>
+        <TextInput
+          placeholder="Constraseña"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!showPassword}
+          autoCapitalize="none"
+          editable={!loading}
+          style={styles.passwordInput}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+          }
+          onPress={() => setShowPassword((visible) => !visible)}
+          disabled={loading}
+          style={styles.visibilityButton}
+        >
+          <MaterialCommunityIcons
+            name={showPassword ? "eye-off" : "eye"}
+            style={styles.visibilityIcon}
+          />
+        </Pressable>
+      </View>
       <Pressable
         onPress={handleLogin}
         disabled={loading}
@@ -79,6 +97,26 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 16,
     padding: 12,
+  },
+  passwordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 8,
+    borderColor: "gray",
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  passwordInput: {
+    flex: 1,
+    padding: 12,
+  },
+  visibilityButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  visibilityIcon: {
+    color: "#197b56",
+    fontSize: 20,
   },
   title: {
     fontSize: 24,
